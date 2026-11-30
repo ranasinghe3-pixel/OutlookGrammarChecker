@@ -3,36 +3,76 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Grammar Checker</title>
-  <!-- Microsoft Office.js API -->
+  <title>Grammar & Business Assistant</title>
   <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
   <style>
     body {
       font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-      padding: 16px;
+      padding: 14px;
       background-color: #f9f9f9;
       color: #222;
+      margin: 0;
     }
-    button#check-btn {
-      width: 100%;
-      padding: 10px;
+    .btn-row { display: flex; gap: 8px; margin-bottom: 10px; }
+    button.primary {
+      flex: 1;
+      padding: 10px 8px;
       background-color: #0078d4;
       color: white;
       border: none;
       border-radius: 4px;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 600;
       cursor: pointer;
     }
-    button#check-btn:hover { background-color: #005a9e; }
-    #status { margin: 12px 0; font-size: 13px; color: #555; }
+    button.primary:hover { background-color: #005a9e; }
+    button.ai-btn {
+      flex: 1;
+      padding: 10px 8px;
+      background-color: #5c2d91;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.ai-btn:hover { background-color: #462170; }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: white;
+      padding: 8px 10px;
+      border-radius: 4px;
+      border: 1px solid #e1dfdd;
+      margin-bottom: 10px;
+      font-size: 13px;
+    }
+    #status { margin: 8px 0 12px; font-size: 12px; color: #555; }
     .card {
       background: white;
       border-left: 4px solid #d13438;
       border-radius: 4px;
-      padding: 12px;
+      padding: 10px;
       margin-bottom: 10px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+    .ai-card {
+      background: white;
+      border-left: 4px solid #5c2d91;
+      border-radius: 4px;
+      padding: 10px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+    .ai-preview {
+      font-size: 13px;
+      white-space: pre-wrap;
+      background: #f3f2f1;
+      padding: 8px;
+      border-radius: 4px;
+      margin: 8px 0;
     }
     .card-msg { font-size: 13px; margin-bottom: 8px; }
     .bad-text { text-decoration: line-through; color: #d13438; font-weight: 600; }
@@ -48,12 +88,45 @@
       cursor: pointer;
     }
     .fix-btn:hover { background-color: #0b5a0b; }
+    details {
+      margin-top: 16px;
+      font-size: 12px;
+      color: #555;
+      border-top: 1px solid #e1dfdd;
+      padding-top: 10px;
+    }
+    summary { cursor: pointer; font-weight: 600; }
+    input[type="password"] {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 6px;
+      margin: 6px 0;
+      border: 1px solid #ccc;
+      border-radius: 3px;
+    }
   </style>
 </head>
 <body>
-  <button id="check-btn">Check Grammar</button>
-  <div id="status">Ready to check your draft.</div>
+  <div class="btn-row">
+    <button id="check-btn" class="primary">Check Grammar</button>
+    <button id="polish-btn" class="ai-btn">Polish for Business</button>
+  </div>
+
+  <div class="toggle-row">
+    <label for="auto-check"><strong>Auto-check as I type</strong></label>
+    <input type="checkbox" id="auto-check" checked />
+  </div>
+
+  <div id="status">Ready.</div>
+  <div id="ai-results"></div>
   <div id="results"></div>
+
+  <details>
+    <summary>AI Settings (Gemini API Key)</summary>
+    <input type="password" id="api-key-input" placeholder="Paste Gemini API key here..." />
+    <button id="save-key-btn" class="fix-btn">Save Key</button>
+    <div id="key-status" style="margin-top:4px;"></div>
+  </details>
 
   <script src="taskpane.js"></script>
 </body>
