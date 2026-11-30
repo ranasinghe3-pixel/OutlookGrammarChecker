@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grammar Checker</title>
+  <!-- Microsoft Office.js API -->
+  <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+  <style>
+    body {
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      padding: 16px;
+      background-color: #f9f9f9;
+      color: #222;
+    }
+    button#check-btn {
+      width: 100%;
+      padding: 10px;
+      background-color: #0078d4;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button#check-btn:hover { background-color: #005a9e; }
+    #status { margin: 12px 0; font-size: 13px; color: #555; }
+    .card {
+      background: white;
+      border-left: 4px solid #d13438;
+      border-radius: 4px;
+      padding: 12px;
+      margin-bottom: 10px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    .card-msg { font-size: 13px; margin-bottom: 8px; }
+    .bad-text { text-decoration: line-through; color: #d13438; font-weight: 600; }
+    .fix-btn {
+      display: inline-block;
+      margin: 4px 4px 0 0;
+      padding: 5px 10px;
+      background-color: #107c10;
+      color: white;
+      border: none;
+      border-radius: 3px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .fix-btn:hover { background-color: #0b5a0b; }
+  </style>
+</head>
+<body>
+  <button id="check-btn">Check Grammar</button>
+  <div id="status">Ready to check your draft.</div>
+  <div id="results"></div>
+
+  <script src="taskpane.js"></script>
+</body>
+</html>
