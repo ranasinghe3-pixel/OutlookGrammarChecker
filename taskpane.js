@@ -8,36 +8,31 @@ Office.onReady((info) => {
     document.getElementById("polish-btn").onclick = polishForBusiness;
     document.getElementById("save-key-btn").onclick = saveApiKey;
 
-    // Reset and re-check whenever your dad opens a different draft
     Office.context.mailbox.addHandlerAsync(Office.EventType.ItemChanged, () => {
       lastCheckedText = "";
       document.getElementById("results").innerHTML = "";
       document.getElementById("ai-results").innerHTML = "";
       checkGrammar(true);
     });
-    
-    // Load saved API key if present
+
     const savedKey = localStorage.getItem("gemini_api_key");
     if (savedKey) {
       document.getElementById("api-key-input").value = savedKey;
       document.getElementById("key-status").textContent = "API key saved on this device.";
     }
 
-    // Set up auto-check toggle
     const autoCheckbox = document.getElementById("auto-check");
     autoCheckbox.onchange = () => {
       if (autoCheckbox.checked) startAutoCheck();
       else stopAutoCheck();
     };
 
-    // Start auto-checking immediately
     startAutoCheck();
   }
 });
 
 function startAutoCheck() {
   if (autoCheckInterval) clearInterval(autoCheckInterval);
-  // Poll every 5 seconds; only calls API if text actually changed
   autoCheckInterval = setInterval(() => checkGrammar(false), 5000);
 }
 
@@ -56,7 +51,6 @@ function saveApiKey() {
 
 function checkGrammar(forceCheck) {
   const statusEl = document.getElementById("status");
-  const resultsEl = document.getElementById("results");
 
   Office.context.mailbox.item.body.getAsync(
     Office.CoercionType.Text,
@@ -64,7 +58,6 @@ function checkGrammar(forceCheck) {
       if (result.status !== Office.AsyncResultStatus.Succeeded) return;
 
       const text = result.value;
-      // Skip if empty or unchanged during background auto-check
       if (!text.trim()) {
         if (forceCheck) statusEl.textContent = "Your email is empty.";
         return;
@@ -134,17 +127,55 @@ function renderSuggestions(matches) {
   });
 }
 
+// Preserves HTML formatting (bold, links, signatures) when fixing typos
 function applyFix(badWord, replacement) {
-  const updatedText = currentEmailText.replace(badWord, replacement);
-  Office.context.mailbox.item.body.setAsync(
-    updatedText,
-    { coercionType: Office.CoercionType.Text },
+  Office.context.mailbox.item.body.getAsync(
+    Office.CoercionType.Html,
     (result) => {
-      if (result.status === Office.AsyncResultStatus.Succeeded) {
-        checkGrammar(true);
-      }
+      if (result.status !== Office.AsyncResultStatus.Succeeded) return;
+
+      const updatedHtml = result.value.replace(badWord, replacement);
+      Office.context.mailbox.item.body.setAsync(
+        updatedHtml,
+        { coercionType: Office.CoercionType.Html },
+        (setResult) => {
+          if (setResult.status === Office.AsyncResultStatus.Succeeded) {
+            checkGrammar(true);
+          }
+        }
+      );
     }
   );
+}
+
+// Converts plain text paragraphs into clean Outlook-ready HTML
+function formatTextAsHtml(text) {
+  const paragraphs = text.split(/\n\s*\n/);
+  return paragraphs
+    .map((p) => {
+      const lines = escapeHtml(p.trim()).replace(/\n/g, "<br>");
+      return `<p style="margin: 0 0 12px 0; font-family: Calibri, 'Segoe UI', Arial, sans-serif; font-size: 11pt; color: #000000;">${lines}</p>`;
+    })
+    .join("");
+}
+
+// Copies both formatted HTML and plain text to the clipboard
+async function copyFormattedText(plainText, htmlText, buttonEl) {
+  try {
+    const htmlBlob = new Blob([htmlText], { type: "text/html" });
+    const textBlob = new Blob([plainText], { type: "text/plain" });
+    await navigator.clipboard.write([
+      new ClipboardItem({ "text/html": htmlBlob, "text/plain": textBlob }),
+    ]);
+    buttonEl.textContent = "Copied!";
+  } catch (err) {
+    // Fallback if Outlook blocks rich clipboard access
+    await navigator.clipboard.writeText(plainText);
+    buttonEl.textContent = "Copied!";
+  }
+  setTimeout(() => {
+    buttonEl.textContent = "Copy";
+  }, 2000);
 }
 
 async function polishForBusiness() {
@@ -179,7 +210,7 @@ async function polishForBusiness() {
             body: JSON.stringify({
               contents: [{
                 parts: [{
-                  text: `Rewrite the following email to be clear, polite, and professional for a business context. Improve phrasing and flow while keeping the exact original meaning and any sign-off. Return ONLY the rewritten email text with no extra commentary or markdown:\n\n${text}`
+                  text: `Rewrite the following email to be clear, polite, and professional for a business context. Use proper business email paragraph spacing (greeting, body paragraphs, sign-off). Keep the exact original meaning. Return ONLY the rewritten email text with no extra commentary or markdown:\n\n${text}`
                 }]
               }]
             })
@@ -194,6 +225,8 @@ async function polishForBusiness() {
           return;
         }
 
+        const formattedHtml = formatTextAsHtml(rewritten);
+
         statusEl.textContent = "Business rewrite ready:";
         const card = document.createElement("div");
         card.className = "ai-card";
@@ -204,11 +237,11 @@ async function polishForBusiness() {
 
         const applyBtn = document.createElement("button");
         applyBtn.className = "fix-btn";
-        applyBtn.textContent = "Replace Email with This";
+        applyBtn.textContent = "Replace Email";
         applyBtn.onclick = () => {
           Office.context.mailbox.item.body.setAsync(
-            rewritten,
-            { coercionType: Office.CoercionType.Text },
+            formattedHtml,
+            { coercionType: Office.CoercionType.Html },
             () => {
               aiResultsEl.innerHTML = "";
               checkGrammar(true);
@@ -216,7 +249,14 @@ async function polishForBusiness() {
           );
         };
 
+        const copyBtn = document.createElement("button");
+        copyBtn.className = "fix-btn";
+        copyBtn.style.backgroundColor = "#0078d4";
+        copyBtn.textContent = "Copy";
+        copyBtn.onclick = () => copyFormattedText(rewritten, formattedHtml, copyBtn);
+
         card.appendChild(applyBtn);
+        card.appendChild(copyBtn);
         aiResultsEl.appendChild(card);
       } catch (err) {
         statusEl.textContent = "Failed to connect to Gemini API.";
