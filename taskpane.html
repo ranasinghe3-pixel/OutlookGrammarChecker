@@ -13,22 +13,50 @@
       color: #222;
       margin: 0;
     }
-    .btn-row { display: flex; gap: 8px; margin-bottom: 10px; }
+    .control-group { margin-bottom: 10px; }
+    label.small-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #444;
+      margin-bottom: 4px;
+    }
+    select#tone-select {
+      width: 100%;
+      padding: 7px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      font-size: 13px;
+      background: white;
+    }
+    .btn-row { display: flex; gap: 6px; margin-bottom: 8px; }
     button.primary {
       flex: 1;
-      padding: 10px 8px;
+      padding: 9px 6px;
       background-color: #0078d4;
       color: white;
       border: none;
       border-radius: 4px;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
     }
     button.primary:hover { background-color: #005a9e; }
-    button.ai-btn {
+    button.rephrase-btn {
       flex: 1;
-      padding: 10px 8px;
+      padding: 9px 6px;
+      background-color: #008272;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.rephrase-btn:hover { background-color: #006659; }
+    button.ai-btn {
+      width: 100%;
+      padding: 9px;
       background-color: #5c2d91;
       color: white;
       border: none;
@@ -36,6 +64,7 @@
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
+      margin-bottom: 10px;
     }
     button.ai-btn:hover { background-color: #462170; }
     .toggle-row {
@@ -50,6 +79,15 @@
       font-size: 13px;
     }
     #status { margin: 8px 0 12px; font-size: 12px; color: #555; }
+    .error-banner {
+      background: #fde7e9;
+      border-left: 4px solid #d13438;
+      color: #a4262c;
+      padding: 10px;
+      border-radius: 4px;
+      font-size: 12px;
+      margin-bottom: 10px;
+    }
     .card {
       background: white;
       border-left: 4px solid #d13438;
@@ -58,6 +96,7 @@
       margin-bottom: 10px;
       box-shadow: 0 1px 3px rgba(0,0,0,0.08);
     }
+    .card.rephrase-card { border-left-color: #008272; }
     .ai-card {
       background: white;
       border-left: 4px solid #5c2d91;
@@ -74,20 +113,28 @@
       border-radius: 4px;
       margin: 8px 0;
     }
-    .card-msg { font-size: 13px; margin-bottom: 8px; }
+    .fix-container { margin-bottom: 8px; }
+    .card-msg {
+      font-size: 12px;
+      color: #444;
+      border-top: 1px solid #f0f0f0;
+      padding-top: 6px;
+    }
     .bad-text { text-decoration: line-through; color: #d13438; font-weight: 600; }
     .fix-btn {
       display: inline-block;
-      margin: 4px 4px 0 0;
-      padding: 5px 10px;
+      margin: 0 4px 4px 0;
+      padding: 6px 10px;
       background-color: #107c10;
       color: white;
       border: none;
       border-radius: 3px;
       font-size: 12px;
       cursor: pointer;
+      text-align: left;
     }
     .fix-btn:hover { background-color: #0b5a0b; }
+    .fix-btn.block-btn { display: block; width: 100%; }
     details {
       margin-top: 16px;
       font-size: 12px;
@@ -107,18 +154,30 @@
   </style>
 </head>
 <body>
-  <div class="btn-row">
-    <button id="check-btn" class="primary">Check Grammar</button>
-    <button id="polish-btn" class="ai-btn">Polish for Business</button>
+  <div class="control-group">
+    <label class="small-label" for="tone-select">Polish & Rephrase Style:</label>
+    <select id="tone-select">
+      <option value="professional">Professional & Polite</option>
+      <option value="concise">Short & Direct</option>
+      <option value="friendly">Warm & Friendly</option>
+      <option value="formal">Executive & Formal</option>
+    </select>
   </div>
 
+  <div class="btn-row">
+    <button id="check-btn" class="primary">Check Grammar</button>
+    <button id="rephrase-btn" class="rephrase-btn">Rephrase Sentences</button>
+  </div>
+  <button id="polish-btn" class="ai-btn">Polish Full Email</button>
+
   <div class="toggle-row">
-    <label for="auto-check"><strong>Auto-check as I type</strong></label>
+    <label for="auto-check"><strong>Auto-check grammar</strong></label>
     <input type="checkbox" id="auto-check" checked />
   </div>
 
   <div id="status">Ready.</div>
   <div id="ai-results"></div>
+  <div id="rephrase-results"></div>
   <div id="results"></div>
 
   <details>
