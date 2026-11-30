@@ -8,6 +8,14 @@ Office.onReady((info) => {
     document.getElementById("polish-btn").onclick = polishForBusiness;
     document.getElementById("save-key-btn").onclick = saveApiKey;
 
+    // Reset and re-check whenever your dad opens a different draft
+    Office.context.mailbox.addHandlerAsync(Office.EventType.ItemChanged, () => {
+      lastCheckedText = "";
+      document.getElementById("results").innerHTML = "";
+      document.getElementById("ai-results").innerHTML = "";
+      checkGrammar(true);
+    });
+    
     // Load saved API key if present
     const savedKey = localStorage.getItem("gemini_api_key");
     if (savedKey) {
